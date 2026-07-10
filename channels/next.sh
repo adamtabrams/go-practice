@@ -9,27 +9,27 @@ prob_one() {
     echo 'Use the files in the "data" dir to calculate the mean points for each team member.'
     echo 'You must use golang channels.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.431'
+    echo 'john 5.082'
 }
 
 prob_two() {
     echo 'You have just received data for the other 9 months.'
     echo 'Use the additional files in the "data" dir to find mean points for each team member.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.431'
+    echo 'john 5.082'
 }
 
 prob_three() {
     echo 'The service that generates your data files is having issues.'
     echo 'Sometimes they contain extra lines of hex values.'
     echo 'These files will be over 6kB and should be completely ignored.'
-    echo 'You should use os.Open, os.Read, and os.Stat to check the size of each file.'
+    echo 'You should use os.Open and os.File.Stat to check the size of each file.'
     echo 'Use the files in the "flaky" dir to find mean points for each team member.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.431'
+    echo 'john 5.082'
 }
 
 prob_four() {
@@ -41,8 +41,8 @@ prob_four() {
     echo 'Use the files in the "split" dir to find mean points for each team member.'
     echo 'You must use golang channels.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.431'
+    echo 'john 5.082'
 }
 
 prob_five() {
@@ -51,8 +51,8 @@ prob_five() {
     echo 'Use the "year/2026.txt" file to calculate the mean points for each team member.'
     echo 'You must use golang channels AND the os.File.ReadAt method.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.431'
+    echo 'john 5.082'
 }
 
 months() { printf 'jan\nfeb\nmar\napr\nmay\njun\njul\naug\nsep\noct\nnov\ndec\n'; }
@@ -108,7 +108,7 @@ sum=$(echo 'five' | md5)
 if ! grep -q "^$sum$" .next/steps; then
     [ ! -d flaky ] && cp -r data flaky
     printf 'Generating additional challenge data...\n\n' >&2
-    months | shuf | head -n4 | parallel './.next/genother.sh flaky/{}.txt'
+    months | sort -R | head -n4 | parallel './.next/genother.sh flaky/{}.txt'
     echo "$sum" >>.next/steps
     prob_three >&2
     exit
@@ -119,7 +119,7 @@ if ! grep -q "^$sum$" .next/steps; then
     temp=$(mktemp -d)
     mkdir "$temp/bak" && cp flaky/* "$temp/bak"
     find "$temp/bak"/* >"$temp/left"
-    find flaky/* | shuf >"$temp/right"
+    find flaky/* | sort -R >"$temp/right"
     paste -d '\n' "$temp/left" "$temp/right" | xargs -n2 mv
     rm -r "$temp"
     files=$(find flaky/* -size -6k)
@@ -184,7 +184,7 @@ if ! grep -q "^$sum$" .next/steps; then
     mv year/1.txt "$temp"
     files=$(find year/*)
     for _ in $(seq 1 4); do
-        old=$(echo "$files" | shuf)
+        old=$(echo "$files" | sort -R)
         cat $old | grep -v '^name' >>"$temp"
     done
     rm year/*.txt && mv "$temp" year/2026.txt
@@ -206,4 +206,6 @@ if ! grep -q "^$sum$" .next/steps; then
     fi
 fi
 
-echo 'You completed this entire challenge!' >&2
+if grep -q "^$sum$" .next/steps; then
+    echo 'You completed this entire challenge!' >&2
+fi
