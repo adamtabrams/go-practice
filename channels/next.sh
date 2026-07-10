@@ -9,16 +9,16 @@ prob_one() {
     echo 'Use the files in the "data" dir to calculate the mean points for each team member.'
     echo 'You must use golang channels.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.431'
-    echo 'john 5.082'
+    echo 'bob 6.43'
+    echo 'john 5.08'
 }
 
 prob_two() {
     echo 'You have just received data for the other 9 months.'
     echo 'Use the additional files in the "data" dir to find mean points for each team member.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.431'
-    echo 'john 5.082'
+    echo 'bob 6.43'
+    echo 'john 5.08'
 }
 
 prob_three() {
@@ -28,8 +28,8 @@ prob_three() {
     echo 'You should use os.Open and os.File.Stat to check the size of each file.'
     echo 'Use the files in the "flaky" dir to find mean points for each team member.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.431'
-    echo 'john 5.082'
+    echo 'bob 6.43'
+    echo 'john 5.08'
 }
 
 prob_four() {
@@ -41,8 +41,8 @@ prob_four() {
     echo 'Use the files in the "split" dir to find mean points for each team member.'
     echo 'You must use golang channels.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.431'
-    echo 'john 5.082'
+    echo 'bob 6.43'
+    echo 'john 5.08'
 }
 
 prob_five() {
@@ -50,9 +50,10 @@ prob_five() {
     echo 'Lucky for you the data now represents an entire year and is stored in one file.'
     echo 'Use the "year/2026.txt" file to calculate the mean points for each team member.'
     echo 'You must use golang channels AND the os.File.ReadAt method.'
+    echo 'Use float64 for your final averages to ensure correct answers are detected.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.431'
-    echo 'john 5.082'
+    echo 'bob 6.43179'
+    echo 'john 5.08234'
 }
 
 months() { printf 'jan\nfeb\nmar\napr\nmay\njun\njul\naug\nsep\noct\nnov\ndec\n'; }
@@ -137,7 +138,8 @@ fi
 sum=$(echo 'seven' | md5)
 if ! grep -q "^$sum$" .next/steps; then
     printf 'Generating additional challenge data...\n\n' >&2
-    [ ! -d split ] && mkdir split
+    [ -d split ] && rm -r split
+    mkdir split
     lines=$(cat data/* | grep -v '^name')
     cd split && echo "$lines" | split -n12 && cd ..
     i=1
@@ -195,7 +197,7 @@ fi
 
 sum=$(echo 'ten' | md5)
 if ! grep -q "^$sum$" .next/steps; then
-    if [ "$(base64 -D -i .next/check | sh -s year/2026.txt)" = "$(go run .)" ]; then
+    if [ "$(base64 -D -i .next/checklast | sh -s year/2026.txt)" = "$(go run .)" ]; then
         printf 'Your answer is correct\n\n' >&2
         echo "$sum" >>.next/steps
         cp main.go save/main.go.5
