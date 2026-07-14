@@ -25,7 +25,7 @@ prob_three() {
     echo 'The service that generates your data files is having issues.'
     echo 'Sometimes they contain extra lines of hex values.'
     echo 'These files will be over 6kB and should be completely ignored.'
-    echo 'You should use os.Open, os.Read, and os.Stat to check the size of each file.'
+    echo 'You should use os.Open and os.File.Stat to check the size of each file.'
     echo 'Use the files in the "flaky" dir to find mean points for each team member.'
     echo 'The output of your program should be sorted by name and in the following format:'
     echo 'bob 6.43'
@@ -50,9 +50,10 @@ prob_five() {
     echo 'Lucky for you the data now represents an entire year and is stored in one file.'
     echo 'Use the "year/2026.txt" file to calculate the mean points for each team member.'
     echo 'You must use golang channels AND the os.File.ReadAt method.'
+    echo 'Use float64 for your final averages to ensure correct answers are detected.'
     echo 'The output of your program should be sorted by name and in the following format:'
-    echo 'bob 6.43'
-    echo 'john 5.08'
+    echo 'bob 6.43179'
+    echo 'john 5.08234'
 }
 
 months() { printf 'jan\nfeb\nmar\napr\nmay\njun\njul\naug\nsep\noct\nnov\ndec\n'; }
@@ -108,7 +109,7 @@ sum=$(echo 'five' | md5)
 if ! grep -q "^$sum$" .next/steps; then
     [ ! -d flaky ] && cp -r data flaky
     printf 'Generating additional challenge data...\n\n' >&2
-    months | shuf | head -n4 | parallel './.next/genother.sh flaky/{}.txt'
+    months | sort -R | head -n4 | parallel './.next/genother.sh flaky/{}.txt'
     echo "$sum" >>.next/steps
     prob_three >&2
     exit
@@ -119,7 +120,7 @@ if ! grep -q "^$sum$" .next/steps; then
     temp=$(mktemp -d)
     mkdir "$temp/bak" && cp flaky/* "$temp/bak"
     find "$temp/bak"/* >"$temp/left"
-    find flaky/* | shuf >"$temp/right"
+    find flaky/* | sort -R >"$temp/right"
     paste -d '\n' "$temp/left" "$temp/right" | xargs -n2 mv
     rm -r "$temp"
     files=$(find flaky/* -size -6k)
@@ -137,7 +138,8 @@ fi
 sum=$(echo 'seven' | md5)
 if ! grep -q "^$sum$" .next/steps; then
     printf 'Generating additional challenge data...\n\n' >&2
-    [ ! -d split ] && mkdir split
+    [ -d split ] && rm -r split
+    mkdir split
     lines=$(cat data/* | grep -v '^name')
     cd split && echo "$lines" | split -n12 && cd ..
     i=1
@@ -184,7 +186,7 @@ if ! grep -q "^$sum$" .next/steps; then
     mv year/1.txt "$temp"
     files=$(find year/*)
     for _ in $(seq 1 4); do
-        old=$(echo "$files" | shuf)
+        old=$(echo "$files" | sort -R)
         cat $old | grep -v '^name' >>"$temp"
     done
     rm year/*.txt && mv "$temp" year/2026.txt
@@ -195,7 +197,7 @@ fi
 
 sum=$(echo 'ten' | md5)
 if ! grep -q "^$sum$" .next/steps; then
-    if [ "$(base64 -D -i .next/check | sh -s year/2026.txt)" = "$(go run .)" ]; then
+    if [ "$(base64 -D -i .next/checklast | sh -s year/2026.txt)" = "$(go run .)" ]; then
         printf 'Your answer is correct\n\n' >&2
         echo "$sum" >>.next/steps
         cp main.go save/main.go.5
@@ -206,4 +208,6 @@ if ! grep -q "^$sum$" .next/steps; then
     fi
 fi
 
-echo 'You completed this entire challenge!' >&2
+if grep -q "^$sum$" .next/steps; then
+    echo 'You completed this entire challenge!' >&2
+fi
